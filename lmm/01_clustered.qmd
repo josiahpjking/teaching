@@ -825,13 +825,13 @@ tibble(variable=names(schoolmood),
 :::
 
 In terms of the dataframes we are going to be working with, our groupings are simply included in another column that contains a unique identifier for each group.^[Note, there's a set analytical methods called "cluster analysis", which attempts to identify clusters that **haven't** been measured/observed (or may not even 'exist' in any real sense of the word).]
-Data shaped in this way is referred to as being in **long format** - we have one row for every individual lowest observation. 
+Data shaped in this way is referred to as being in **long format** - we have one row for every individual observation. 
 In this example each individual observation is a different child, and they belong to different groups (the different schools). 
 In long format, our data has one row per child, and a variable to identify which school they go to.  
 
 ```{r}
 #| echo: false
-schoolmot |> slice(1,505:507,400,2) |> 
+schoolmood |> slice(1,155:157,153,2) |> 
   rbind("...") |> mutate(schoolid=ifelse(is.na(schoolid),"...",
                                          as.character(schoolid))) |> as.data.frame()
 ```

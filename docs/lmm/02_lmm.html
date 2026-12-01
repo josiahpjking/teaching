@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2: The Mixed Effects/Multi-level Model – LMM</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-f8cd7c4285e9ba9b03ebde815766120b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link href="site_libs/panelset-0.3.0/panelset.css" rel="stylesheet">
+<script src="site_libs/panelset-0.3.0/panelset.js"></script>
+<link rel="stylesheet" href="https://uoepsy.github.io/assets/css/ccfooter.css">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02_lmm.html">2: The Mixed Effects/Multi-level Model</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">LMM</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_clustered.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1: Group-Structured Data</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_lmm.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">2: The Mixed Effects/Multi-level Model</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Additional Docs</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00_lm_assumpt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">LM Troubleshooting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./csstests.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Tests</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#linear-models" id="toc-linear-models" class="nav-link active" data-scroll-target="#linear-models">Linear Models</a></li>
+  <li><a href="#linear-mixed-effects-or-multilevel-models" id="toc-linear-mixed-effects-or-multilevel-models" class="nav-link" data-scroll-target="#linear-mixed-effects-or-multilevel-models">Linear ‘Mixed Effects’ (or ‘Multilevel’) Models</a>
+  <ul class="collapse">
+  <li><a href="#random-intercepts" id="toc-random-intercepts" class="nav-link" data-scroll-target="#random-intercepts">Random Intercepts</a></li>
+  <li><a href="#why-random" id="toc-why-random" class="nav-link" data-scroll-target="#why-random">Why “Random”?</a></li>
+  <li><a href="#random-slopes" id="toc-random-slopes" class="nav-link" data-scroll-target="#random-slopes">Random Slopes</a></li>
+  <li><a href="#fixed-effects-and-random-effects" id="toc-fixed-effects-and-random-effects" class="nav-link" data-scroll-target="#fixed-effects-and-random-effects">Fixed Effects and Random Effects</a></li>
+  </ul></li>
+  <li><a href="#partial-pooling" id="toc-partial-pooling" class="nav-link" data-scroll-target="#partial-pooling">Partial pooling</a></li>
+  <li><a href="#mixed-effects-models-in-r" id="toc-mixed-effects-models-in-r" class="nav-link" data-scroll-target="#mixed-effects-models-in-r">Mixed Effects Models in R</a>
+  <ul class="collapse">
+  <li><a href="#multilevel-questions" id="toc-multilevel-questions" class="nav-link" data-scroll-target="#multilevel-questions">Multilevel questions</a></li>
+  <li><a href="#extracting-model-parameters" id="toc-extracting-model-parameters" class="nav-link" data-scroll-target="#extracting-model-parameters">Extracting model parameters</a></li>
+  <li><a href="#group-specific-predictions" id="toc-group-specific-predictions" class="nav-link" data-scroll-target="#group-specific-predictions">Group-specific predictions</a></li>
+  <li><a href="#visualising-models" id="toc-visualising-models" class="nav-link" data-scroll-target="#visualising-models">Visualising models</a></li>
+  </ul></li>
+  <li><a href="#model-estimation" id="toc-model-estimation" class="nav-link" data-scroll-target="#model-estimation">Model Estimation</a>
+  <ul class="collapse">
+  <li><a href="#convergence-warnings-singular-fits" id="toc-convergence-warnings-singular-fits" class="nav-link" data-scroll-target="#convergence-warnings-singular-fits">convergence warnings &amp; singular fits</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">2: The Mixed Effects/Multi-level Model</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="lo">
+<p>This reading:</p>
+<ul>
+<li>Introducing the mixed effects (or “multi-level”) regression model</li>
+<li><em>Partially</em> pooling information across groups</li>
+<li>Fitting mixed models in R</li>
+<li>Model estimation and convergence</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Different names for the same thing
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The methods we’re going to start to look at are known by lots of different names (see <a href="#fig-wordcloud" class="quarto-xref">Figure&nbsp;1</a>). The core idea is that <strong>model parameters vary at more than one level.</strong>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-wordcloud" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-wordcloud-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-wordcloud-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wordcloud-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: size weighted by hits on google scholar search (sept 2020)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="linear-models" class="level1">
+<h1>Linear Models</h1>
+<p>For the standard linear regression model, we wrote the equation as:</p>
+<p><span class="math display">\[
+\color{red}{y} = \color{blue}{b_0 + b_1x_{1} \ + \ ... \ + \ b_px_{p}} \color{black}{\ + \ \varepsilon}
+\]</span></p>
+<p>In this model, the estimated coefficients <span class="math inline">\(\color{blue}{b_0}\)</span>, <span class="math inline">\(\color{blue}{b_1}\)</span> etc., are fixed “constants”, i.e., when the model is estimated, we have a single numeric value for <span class="math inline">\(b_0\)</span>, and a single numeric value for <span class="math inline">\(b_1\)</span>, for <span class="math inline">\(b_2\)</span> and so on, and that’s it.</p>
+<p>Let’s return to the example from <a href="01_clustered.html">Chapter 1</a> where we are interested in modelling school children’s positive mood as a function of how many days of outdoor physical education (PE) they did. We fit a simple regression model of <code>lm(mood ~ outdoordays)</code>, and we get out two estimated parameters — an intercept and a slope — that define one line (as in <a href="#fig-schoolplot1" class="quarto-xref">Figure&nbsp;2</a>).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-schoolplot1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-schoolplot1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-schoolplot1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schoolplot1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Mood predicted by number of PE sessions held outdoors. The simple linear regression model defines the height and slope of the black line.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In this case, our model completely ignores what school a child is from. For any child that had 0 days of outdoor PE, then our model predicts that their reported mood score will be 39.5 (the intercept of our model).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co"> schoolmood &lt;- read_csv("../../data/moodphysed.csv")</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>srmod <span class="ot">&lt;-</span> <span class="fu">lm</span>(mood <span class="sc">~</span> outdoordays, <span class="at">data =</span> schoolmood)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="cell-output cell-output-stdout">
+<pre><code>...
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)   39.470      1.290    30.6   &lt;2e-16 ***
+outdoordays    4.354      0.426    10.2   &lt;2e-16 ***
+---</code></pre>
+</div>
+</div>
+<p>To make this clearer, we might write our model equation with the subscript <span class="math inline">\(i\)</span> to indicate write the equation for a specific given child <span class="math inline">\(i\)</span> in our data:</p>
+<p><span class="math display">\[
+\begin{align}
+&amp;\text{For child }i \\
+&amp;\text{mood}_i = b_0 + b_1 \cdot \text{outdoordays}_i + \varepsilon_i \\
+\end{align}
+\]</span> For <em>any</em> given child <span class="math inline">\(i\)</span>, we are modelling child <span class="math inline">\(i\)</span>’s mood (<span class="math inline">\(\text{mood}_i\)</span>) as a one number (<span class="math inline">\(b_0\)</span>) plus some amount (<span class="math inline">\(b_1\)</span>) times the number of days of outdoor PE that child <span class="math inline">\(i\)</span> had (<span class="math inline">\(\text{outdoordays}_i\)</span>), plus some error (<span class="math inline">\(\varepsilon_i\)</span>).</p>
+<p>The issue, as we saw in <a href="01_clustered.html#group-structured-data">Chapter 1</a>, is that the children in our study are actually related to one another in that they can be grouped into the schools that we sampled them from. It’s entirely possible (and likely) that there are school-level differences might actually account for quite a lot of the variation in children’s moods. In the previous reading we actually estimated that school differences account for approximately 12% of the variation in moods (<a href="01_clustered.html#icc---quantifying-clustering-in-an-outcome-variable">Chapter 1-#ICC</a>).</p>
+<p>One option we briefly touched upon is to consider adding in the <code>schoolid</code> variable as a predictor to our linear model to estimate all of the school-level differences (<code>lm(mood ~ schoolid + outdoordays)</code>). This is a good start, and may oftentimes be perfectly acceptable if our groupings (the schools) are simply a nuisance thing that we want to account for - adding in the school grouping as another predictor will completely account for <em>all</em> school-level variability in our outcome variable.</p>
+<p>More frequently, however, groups like our schools here are themselves additional units of observation that have features of interest to us. For instance, we may be interested in how the location of a school (urban vs rural) moderates the association between amount of outdoor PE children get and their mood - i.e.&nbsp;we’re interested in things that happen both at the child-level (number of days of ourdoor PE, mood), <em>and</em> at the school-level (urban v rural). For these scenarios, we really need a mixed effects model.</p>
+<!-- ::: {.callout-note collapse="true"} -->
+<!-- #### clusters as fixed effects -->
+<!-- We have already seen that we can include fixed effects for cluster differences (we referred to this as "no pooling").   -->
+<!-- e.g. to fit school-level differences in grades, we could use: -->
+<!-- ```{r} -->
+<!-- #| eval: false -->
+<!-- femod <- lm(grade ~ motiv + schoolid, data = schoolmood) -->
+<!-- ``` -->
+<!-- The model equation for this would look something like: -->
+<!-- $$ -->
+<!-- \begin{align} -->
+<!-- \text{For child }i& \\ -->
+<!-- \text{grade}_i =\, &b_0 + b_1 \cdot \text{motiv}_i + b_2 \cdot \text{isSchool2}_i + b_3 \cdot \text{isSchool3}_i\,\, + \,\, ... \,\, + \\ -->
+<!-- & ... + \,\, ... \,\, + \,\, ... \,\, + \\ -->
+<!-- & b_p \cdot \text{isSchoolP}_i\,\, + \epsilon_i  -->
+<!-- \end{align} -->
+<!-- $$ -->
+<!-- The school coefficients are a series of dummy variables that essentially toggle on or off depending on which school child $i$ is from.  -->
+<!-- Because these set of coefficients account for **all** of the school-level differences in grades, it means we are then unable to consider other school-level variables like `funding` (how much govt funding the school receives). If we try, we can see that a coefficient for `funding` is not able to be estimated because `schoolid` is explaining everything school-related:     -->
+<!-- ```{r} -->
+<!-- #| eval: false -->
+<!-- femod2 <- lm(grade ~ motiv + schoolid + funding, data = schoolmood) -->
+<!-- summary(femod2) -->
+<!-- ``` -->
+<!-- ``` -->
+<!-- Coefficients: (1 not defined because of singularities) -->
+<!--                                   Estimate  Std. Error t value Pr(>|t|)     -->
+<!-- (Intercept)                       33.1420   2.8257     11.729  < 2e-16 *** -->
+<!-- motiv                             4.8107    0.4145     11.606  < 2e-16 *** -->
+<!-- schoolidArdnamurchan High School -9.6072    3.1035    -3.096   0.00203 **  -->
+<!-- schoolidBalwearie High School    -16.6493   3.0922    -5.384   9.36e-08 *** -->
+<!-- ...                               ...       ...        ...     ...  -->
+<!-- ...                               ...       ...        ...     ...  -->
+<!-- funding                           NA        NA         NA      NA   -->
+<!-- ``` -->
+<!-- ::: -->
+<div class="divider div-transparent div-dot">
+
+</div>
+</section>
+<section id="linear-mixed-effects-or-multilevel-models" class="level1">
+<h1>Linear ‘Mixed Effects’ (or ‘Multilevel’) Models</h1>
+<p>The mixed effects model is an extension of the linear regression model that accounts for group-level differences in a more flexible and parsimonious way. It achieves this by taking some of the estimated coefficients (the <span class="math inline">\(b_?\)</span>’s) in our linear regression model and modelling these as varying by groups (i.e.&nbsp;groups have different values for <span class="math inline">\(b_?\)</span>, and we model how much they vary).</p>
+<p>Let’s see how this works by starting with the intercept, <span class="math inline">\(b_0\)</span>.</p>
+<section id="random-intercepts" class="level2">
+<h2 class="anchored" data-anchor-id="random-intercepts">Random Intercepts</h2>
+<p>To extend the single-level regression model to the mixed effects regression model, we go from defining a parameter as a single number (such as <span class="math inline">\(b_0\)</span> for the intercept), to defining it in two parts (a “mix”): a single number and a deviation for each group <span class="math inline">\(i\)</span>.</p>
+<p><span class="math display">\[
+\begin{align}
+\text{For observation }j&amp;\text{ in group }i \\
+\quad \\
+\color{red}y_{ij} &amp;\color{black}= \underbrace{(\color{blue}b_{0} \color{black}+ \color{orange}u_{0i}\color{black})}_{intercept} + \color{blue}b_{1} \cdot x_{ij} \color{black}+  \varepsilon_{ij} \\
+\quad \\
+\color{orange}{u_{0i}} &amp;\sim N(0,\color{orange}{\sigma^2_0}) \\
+\varepsilon_{ij} &amp;\sim N(0,\sigma^2_\varepsilon) \\
+\end{align}
+\]</span></p>
+<p>Note that to do this we’ve had to add an extra subscript - we define an individual value of the outcome as being the value for observation <span class="math inline">\(j\)</span> from group <span class="math inline">\(i\)</span>.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p>So for any given group <span class="math inline">\(i\)</span>, the intercept is now defined as the sum of a fixed constant <span class="math inline">\(\color{blue}{b_0}\)</span> and the deviation for that group <span class="math inline">\(\color{orange}{u_{0i}}\)</span>.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Rabbit Hole: “multi-level” notation
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Sometimes you will see the same model structure written differently, in such a way that separates out the different levels of observation (i.e., observations and groups):</p>
+<p><span class="math display">\[
+\begin{align}
+\text{For observation }j&amp;\text{ in group }i \\
+\text{Level 1:}&amp; \\
+\color{red}y_{ij} &amp;\color{black}= \color{green}b_{0i} \color{blue} + b_1 \cdot x_{ij} \color{black}+ \epsilon_{ij} \\
+\text{Level 2:}&amp; \\
+\color{green}b_{0i} &amp;\color{black}= \color{blue}\gamma_{00} \color{black}+ \color{orange}u_{0i} \\
+\end{align}
+\]</span> This is identical to the model in the mixed effects notation above - the mixed effects notation is simply substituting in the level 2 equation into the level 1 equation. Typically the multi-level notation involves using an extra symbol <span class="math inline">\(\gamma\)</span> to denote the fixed number.</p>
+<p>Some people prefer separating out levels like this because it allows them to illustrate at which level (groups or observations) each variable is measured.</p>
+</div>
+</div>
+</div>
+<p>In our school children’s mood &amp; outdoor PE example, we can fit a model that allows the intercepts to differ for each school. This would let the intercept for any given school be higher or lower (depending on if it contains children with higher/lower moods on average) relative to some overall average.</p>
+<p><span class="math display">\[
+\begin{align}
+\text{For child }j&amp;\text{ in school }i \\
+\quad \\
+\color{red} \text{mood}_{ij} &amp;\color{black}= (\color{blue}b_{0} \color{black}+ \color{orange}u_{0i}\color{black}) + \color{blue}b_{1} \cdot \text{outdoordays}_{ij} \color{black}+  \varepsilon_{ij} \\
+\quad \\
+\color{orange}{u_{0i}} &amp;\sim N(0,\color{orange}{\sigma^2_0}) \\
+\varepsilon_{ij} &amp;\sim N(0,\sigma^2_\varepsilon) \\
+\end{align}
+\]</span></p>
+<p>Taking, for example, “Kirkmichael Primary School” we can see in <a href="#fig-ri_1school" class="quarto-xref">Figure&nbsp;3</a> that this has a positive deviation <span class="math inline">\(\color{orange}{u_{0\text{Kirkm.}}}\)</span> that raises the line for that school up. The collection of all the lines is centered on overall line (the blue line) which has an intercept of <span class="math inline">\(\color{blue}{b_0}\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-ri_1school" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ri_1school-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-ri_1school-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ri_1school-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Fitted values from a mixed effects model with random intercepts for schools
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>If we consider our model as a whole, it doesn’t just have one number for the intercept — it has one number (<span class="math inline">\(\color{blue}{b_0}\)</span>) around which there are a <em>bunch</em> of deviations (<span class="math inline">\(\color{orange}{u_{0\text{Kirkm.}}}\)</span>, <span class="math inline">\(\color{orange}{u_{0\text{Glendale.}}}\)</span>, <span class="math inline">\(\color{orange}{u_{0\text{Wigtown.}}}\)</span>, …). These two parts typically get referred to as the “fixed” and “random” parts.</p>
+<p><span class="math display">\[
+\color{red}y_{ij} \color{black}= (\underset{\underset{\textrm{fixed}}{\uparrow}}{\color{blue}b_{0}} \color{black}+ \underset{\underset{\textrm{random}}{\uparrow}}{\color{orange}u_{0i}}\color{black}) + \color{blue}b_{1} \cdot x_{ij} \color{black}+  \varepsilon_{ij}
+\]</span></p>
+</section>
+<section id="why-random" class="level2">
+<h2 class="anchored" data-anchor-id="why-random">Why “Random”?</h2>
+<p>At this point, you might be wondering how this achieves anything different from simply fitting the group id column as an additional predictor in a single level regression — <code>lm(mood ~ outdoordays + schoolid)</code> — which would also estimate a difference for each group?</p>
+<div class="sticky">
+<p>The key to the mixed effects model is that we are not actually estimating the group-specific lines themselves (although we <em>can</em> get these out). We are modelling a <strong>distribution</strong> of deviations for a <strong>random sample of groups</strong>.</p>
+</div>
+<p>The idea here is that we are choosing to model our groups (the schools) as a random sample of groups. And when we have a random sample, we expect things to follow a normal distribution! To get a sense of this, <a href="#fig-ri_param" class="quarto-xref">Figure&nbsp;4</a> shows the intuition - the mixed effects model is essentially a distribution of lines! The lines all have the same slope (for now!), which is <span class="math inline">\(\color{blue}{b_1}\)</span>, but they have different intercepts. These intercepts are normally distributed with a mean of <span class="math inline">\(\color{blue}{b_0}\)</span> and a standard deviation of <span class="math inline">\(\color{orange}{\sigma_0}\)</span>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-ri_param" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ri_param-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-ri_param-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ri_param-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: mood predicted by number of days of outdoor PE, with a by-school random intercept. The school-level intercepts are modelled as a normal distribution. Parameters estimated by the model are shown in blue (fixed effects) and orange (variance of school-level deviations).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The notation of <span class="math inline">\(\sim N(\text{m},\text{v})\)</span> is a way of writing “is normally distributed with a mean of <span class="math inline">\(\text{m}\)</span> and a variance of <span class="math inline">\(\text{v}\)</span>”. This is why our model equations have some extra stuff at the bottom — the <span class="math inline">\(\color{orange}{u_{0i}} \sim N(0,\color{orange}{\sigma^2_0})\)</span> bit is saying that the school deviations (<span class="math inline">\(\color{orange}{u_{0i}}\)</span>) from an overall intercept (<span class="math inline">\(\color{blue}{b_0}\)</span>) are modelled as a <em>normal distribution</em>, with a mean of 0, and a variance of <span class="math inline">\(\color{orange}{\sigma^2_0}\)</span> (which gets estimated by our model).</p>
+<p><span class="math display">\[
+\begin{align}
+\text{For Child }j&amp;\text{ in School }i \\
+\text{mood}_{ij} &amp;= (b_0 + u_{0i}) + b_1 \cdot \text{outdoordays}_{ij} + \varepsilon_{ij} \\
+u_{0i} &amp;\sim N(0,\sigma^2_0) \\
+\varepsilon_{ij} &amp;\sim N(0,\sigma^2_\varepsilon) \\
+\end{align}
+\]</span></p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Refresher: Variance and Standard Deviation
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><img src="images_lmm/deviations.png" class="img-fluid"></p>
+<p>Variance takes the distances from the each observation to the mean, squares them, adds them all up, and then divides by <span class="math inline">\(n-1\)</span>.</p>
+<p>In doing so, it provides the typical squared distance from a value to the mean.</p>
+<p>Standard Deviation is the square root of variance, so that we return to talking in the original units of our variable. It therefore provides the typical distance from a value to the mean.</p>
+</div>
+</div>
+</div>
+<p>So instead of estimating a whole bunch of coefficients — one for every single school (e.g., “Kirkmichael is [coefficient] higher”, “Glendale is [coefficient] lower” and so on), we are estimating the <strong>mean</strong> and the <strong>variance</strong> of a <strong>distribution of schools</strong>.</p>
+<p>The parameters that are actually being estimated when we fit our model with “by-school random intercepts”, are:</p>
+<ul>
+<li>a fixed intercept <span class="math inline">\(\color{blue}{b_0}\)</span> representing the average school’s starting point</li>
+<li>the variance with which schools deviate from the fixed intercept <span class="math inline">\(\color{orange}{\sigma^2_0}\)</span><br>
+</li>
+<li>a slope for <code>outdoordays</code> <span class="math inline">\(\color{blue}{b_1}\)</span> (this is the currently same for all schools)<br>
+</li>
+<li>and the variance with which individual children deviate from their schools line <span class="math inline">\(\sigma^2_\varepsilon\)</span></li>
+</ul>
+</section>
+<section id="random-slopes" class="level2">
+<h2 class="anchored" data-anchor-id="random-slopes">Random Slopes</h2>
+<p>It is not just the intercept that we can allow to vary by-schools. We can also model group-level deviations from other coefficients (i.e.&nbsp;slopes). For instance, we can allow the slope of <span class="math inline">\(x\)</span> on <span class="math inline">\(y\)</span> to be different for each group, by specifying in our model that the slope of <span class="math inline">\(x\)</span> is a distribution of deviations <span class="math inline">\(\color{orange}{u_{1i}}\)</span> around the fixed number <span class="math inline">\(\color{blue}{b_{1}}\)</span>.</p>
+<p><span class="math display">\[\begin{align}
+\text{For observation }j&amp;\text{ in group }i \\
+\quad \\
+\color{red}y_{ij} &amp;\color{black}= \underbrace{(\color{blue}b_{0} \color{black}+ \color{orange}u_{0i}\color{black})}_{intercept} +
+\underbrace{(\color{blue}b_{1} \color{black}+ \color{orange}u_{1i}\color{black})}_{slope}\cdot \color{blue} x_{ij} \color{black}+  \varepsilon_{ij} \\
+\quad \\
+\begin{bmatrix} \color{orange}{u_{0i}} \\ \color{orange}{u_{1i}} \end{bmatrix}
+&amp; \sim N
+\left(
+    \begin{bmatrix} 0 \\ 0 \end{bmatrix},
+    \begin{bmatrix}
+        \color{orange}{\sigma^2_0} &amp; \color{orange}{\rho_{01}} \\
+        \color{orange}{\rho_{01}} &amp; \color{orange}{\sigma^2_1}
+    \end{bmatrix}
+\right) \\
+\varepsilon_{ij} &amp;\sim N(0,\sigma^2_\varepsilon) \\
+\end{align}\]</span></p>
+<p>In our “does number of outdoordays of PE predict children’s mood?” example, including by-school random intercepts and random slopes in our model of means that our model now predicts (as we can see in <a href="#fig-rslope" class="quarto-xref">Figure&nbsp;5</a>) that each school has a different intercept <em>and</em> a different slope of mood across number of outdoor PE days.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-rslope" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rslope-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-rslope-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rslope-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: predicted values from the mixed effects model that includes by-school random intercepts and by-school random slopes of outdoor-days.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Relative to the blue line in <a href="#fig-rslope" class="quarto-xref">Figure&nbsp;5</a>, each School now has:</p>
+<ol type="1">
+<li>a deviation from the fixed intercept, <span class="math inline">\(\color{orange}{u_{0i}}\)</span><br>
+</li>
+<li>a deviation from the fixed slope, <span class="math inline">\(\color{orange}{u_{1i}}\)</span></li>
+</ol>
+<p><a href="#fig-unlmm" class="quarto-xref">Figure&nbsp;6</a> illustrates this idea: for a given group <span class="math inline">\(i\)</span>, that group’s intercept is <span class="math inline">\(\color{blue}{b_0}+\color{orange}{u_{0i}}\)</span> and its slope is <span class="math inline">\(\color{blue}{b_1}+\color{orange}{u_{1i}}\)</span>. In <a href="#fig-unlmm" class="quarto-xref">Figure&nbsp;6</a> both of these deviations are positive, meaning the group’s line starts higher and increases more than the overall (blue) line.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-unlmm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-unlmm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images_lmm/un_lmm/Slide2.PNG" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-unlmm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: random intercepts and random slopes
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>When we have both random intercepts <em>and</em> random slopes, our assumption is that both of the intercept deviations (<span class="math inline">\(\color{orange}{u_{0i}}\)</span>) and slope deviations (<span class="math inline">\(\color{orange}{u_{1i}}\)</span>) are normally distributed.</p>
+<p>However, we also typically allow the deviations to be correlated (i.e., do groups with higher intercepts have higher/lower slopes?). That’s what the complicated looking bit at the bottom of the equation<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> is capturing — it says that “group’s intercept deviations and slope deviations are both normally distributed with mean of 0 and variances of <span class="math inline">\(\color{orange}{\sigma^2_0}\)</span> and <span class="math inline">\(\color{orange}{\sigma^2_1}\)</span> respectively, and with a covariance of <span class="math inline">\(\color{orange}{\rho_{01}}\)</span>”. We’ll see a little more of this lower down when we get to fitting these models in R, so don’t worry too much right now.</p>
+<p>Let’s continue to build the idea here that transitioning to “mixed effects” models moves us from estimating a single point for a model parameter (e.g., an intercept, a slope) to estimating the distribution from which those parameters are drawn. In the top panel of <a href="#fig-rslopes2" class="quarto-xref">Figure&nbsp;7</a> below, we can see that we now have a bunch of lines that differ in both their intercepts and their slopes. On average, the lines start at <span class="math inline">\(\color{blue}{b_0}\)</span> and have a slope of <span class="math inline">\(\color{blue}{b_1}\)</span>, as indicated by the blue line.</p>
+<p>I’ve plotted the distribution of intercepts on the left as before, and the distribution of slope deviations from <span class="math inline">\(\color{blue}{b_1}\)</span> in the bottom panel. We can see, for instance, that “Bankhead” school has a higher intercept (it is above <span class="math inline">\(\color{blue}{b_0}\)</span>) and a lower slope (it is ~3 below <span class="math inline">\(\color{blue}{b_1}\)</span>), and “Lochgoilhead” school has a lower intercept and a higher slope. These match with the lines we’re seeing for these schools in the main plot.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-rslopes2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rslopes2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-rslopes2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rslopes2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: mood predicted by days of outdoor PE, with by-school random intercepts and by-school random slopes of outdoor-days. Parameters estimated by the model are shown in blue (fixed effects) and orange (variance of school-level deviations)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Rabbit Hole: joint distribution of intercept and slopes
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>When we have random intercepts <strong>and</strong> slopes in our model, we don’t just estimate two separate distributions of intercept deviations and slope deviations. We estimate them as a “bivariate distribution”, in which two things could be related. This comes back to the part of the equation we mentioned briefly above, where we used:</p>
+<ul>
+<li><span class="math inline">\(\sigma^2_0\)</span> to represent the variance (<span class="math inline">\(\sigma_0\)</span> for standard deviation) of intercept deviations</li>
+<li><span class="math inline">\(\sigma^2_1\)</span> to represent the variance of slope deviations</li>
+<li><span class="math inline">\(\rho_{01}\)</span> to represent the covariance or correlation between intercept deviations and slope deviations</li>
+</ul>
+<p><span class="math display">\[
+\begin{bmatrix} u_{0i} \\ u_{1i} \end{bmatrix}
+\sim N
+\left(
+    \begin{bmatrix} 0 \\ 0 \end{bmatrix},
+    \begin{bmatrix}
+        \sigma^2_0 &amp; \rho_{01} \\
+        \rho_{01} &amp; \sigma^2_1
+    \end{bmatrix}
+\right)
+\]</span> For a visual intuition about this, see <a href="#fig-randcor" class="quarto-xref">Figure&nbsp;8</a>, in which the x-axis is the intercept deviations, and the y-axis is the slope deviations. We can see that these are each distributed normally, but are negatively related (schools with higher intercepts tend to have slightly lower slopes).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-randcor" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-randcor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-randcor-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-randcor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Intercept deviations (x axis) and slope deviations (y axis). Two school is highlighted for comparison with previous plot of fitted values
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="fixed-effects-and-random-effects" class="level2">
+<h2 class="anchored" data-anchor-id="fixed-effects-and-random-effects">Fixed Effects and Random Effects</h2>
+<p>Now that we have had our first look at mixed effects models, we should take some time to reflect on what this approach gives us. With mixed effects modelling, we are essentially splitting our understanding into two parts: “fixed” and “random”.</p>
+<p><span class="math display">\[
+\color{red}y_{ij} \color{black}= (\underset{\underset{\color{blue}{\textrm{fixed}}}{\uparrow}}{\color{blue}b_{0}} \color{black}+ \underset{\underset{\color{orange}{\textrm{random}}}{\uparrow}}{\color{orange}u_{0i}}\color{black}) +
+(\underset{\underset{\color{blue}{\textrm{fixed}}}{\uparrow}}{\color{blue}b_{1}} \color{black}+ \underset{\underset{\color{orange}{\textrm{random}}}{\uparrow}}{\color{orange}u_{1i}}\color{black}) \color{blue}\cdot x_{ij} \color{black}+  \varepsilon_{ij}
+\]</span> The fixed effects represent the average group. If we were to sample group at random from the population, this would be our “best guess” at the line for that group. This means that fixed effects are typically the primary focus of a research study, because they represent the average effect across the groups.</p>
+<p>In our children’s mood and PE example, the fixed effects will allow us to conclude <em>“on average, every extra day of outdoor PE is associated with a child’s mood being <span class="math inline">\(\color{blue}{b_0}\)</span> higher”</em>. The fixed effects define, in this case, a single line:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-fixef1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fixef1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-fixef1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fixef1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Fixed effects define a line for the average group
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>By contrasts, the variance in the random effects (sometimes called “variance components”) tell us about the context in which that average exists. They give us estimates of how much groups differ from one another. Although this might not appear as important as conclusions from fixed effects about the “average” effect, they offer valuable insight into how consistent the effect is.</p>
+<p>For example, if variance in slopes of days of outdoor PE is small (relative to the fixed effect) then it means the benefits of outdoor PE is similar for every school. If the variance is large, it suggests the context matters a lot. In addition, there might be more variance in one parameter and less in another (see <a href="#fig-ranef1" class="quarto-xref">Figure&nbsp;10</a>)</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-ranef1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ranef1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-ranef1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ranef1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Random effect variances tell us how much things vary across groups. These four panels show A) low variability in both intercepts and slopes; B) high variability in intercepts, low variability in slopes; C) low variability in intercepts, high variability in slopes; D) high variability in both intercepts and slopes.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="sticky">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 2%">
+<col style="width: 47%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><strong>Fixed Effects</strong></th>
+<th><strong>Random Effects</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>represented by</strong></td>
+<td>coefficients (<span class="math inline">\(\color{blue}{b_0, b_1}\)</span>)</td>
+<td>variances (<span class="math inline">\(\color{orange}{\sigma_0^2, \sigma_1^2}\)</span>)</td>
+</tr>
+<tr class="even">
+<td><strong>level of inference</strong></td>
+<td>the population (average)</td>
+<td>the variation between groups</td>
+</tr>
+<tr class="odd">
+<td><strong>what does it tell us</strong></td>
+<td>“what is the general trend?”</td>
+<td>“how much does the trend vary between contexts?”</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="divider div-transparent div-dot">
+
+</div>
+</section>
+</section>
+<section id="partial-pooling" class="level1">
+<h1>Partial pooling</h1>
+<p>So far, we have learned that the mixed effects model treats our group differences as a random distribution of deviations around some fixed center, and that we can think of that fixed center as the ‘average group’.</p>
+<p>It is tempting to think that we could get the average intercept <span class="math inline">\(\color{blue}{b_0}\)</span> and average slope <span class="math inline">\(\color{blue}{b_1}\)</span> by just fitting a simple linear model for each school and taking the average of all the intercepts and slopes. However, the mixed effects model is much more clever than that.</p>
+<p>The amount by which each group contributes to the fixed estimate depends on:</p>
+<ol type="a">
+<li>how much between-group variation there is relative to within-group variation</li>
+<li>the number of observations in the group</li>
+</ol>
+<p>This is a really useful feature, because it means that the model is more skeptical of groups with few datapoints than of those with many datapoints, and that this skepticism is weaker when groups are in general more distinct from one another than when they are quite similar.</p>
+<p>Another way of building the understanding of this can come from looking at the model predicted lines for each group, because these are also adjusted in the same way. In <a href="#fig-ppool" class="quarto-xref">Figure&nbsp;11</a>, the green lines show what we would get if we treated each school completely separately from one another, and fitted <code>lm(mood~outdoordays, data = school1)</code>, <code>lm(mood~outdoordays, data = school2)</code>, and so on. The orange lines show our predictions from the mixed effects model that contains all schools’ data and allows both the intercept and the slope to vary by schools (i.e., it has both random intercepts and random slopes).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-ppool" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ppool-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-ppool-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ppool-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: A set of 6 schools. The green lines show simple regression models fitted to each schools’ data separately (no pooling). The orange lines show the predictions from the mixed effects model in which both intercepts and slopes of outdoordays vary by school (partial pooling)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Note two useful features:</p>
+<ol type="1">
+<li>For “Hypothetical School X”, which has far fewer datapoints than other schools, the mixed effects model line is ‘shrunk’ back towards the average school line. This is good because we intuitively don’t want to give as much weight to that school as to the others.</li>
+<li>It is possible for the mixed effects model to estimate a line for “Hypothetical School Y” <em>even though it only has one datapoint</em>. This is because it can use what it knows about what happens in other schools - it “borrows strength” from the other schools.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>A (not very good) analogy
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The no-pooling approach (i.e.&nbsp;something like <code>lm(mood ~ outdoordays * schoolid)</code>, or fitting a simple <code>lm()</code> separately to each school) is like the libertarian ideology (valuing autonomy and personal freedom). Each school gets the freedom to define its own line without interference from others.</p>
+<p>The partial-pooling approach (the mixed effects model) is more akin to social democracy, where there is a recognition of the value of personal freedoms and diverse perspectives, but this is <em>within</em> the framework of a broader societal structure.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Rabbit Hole: How does it work?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>This all happens because of our assumption that the deviations <span class="math inline">\(\color{orange}{u_{0i}}\)</span>, <span class="math inline">\(\color{orange}{u_{1i}}\)</span>, come from a normal distribution. The result is that the model ‘penalizes’ groups that are far out in the tails of the distribution unless there is overwhelming evidence to indicate that they actually belong there. This evidence is partly just the amount of data for a group, and partly how distinct the groupings are.</p>
+<p>The amount to which a group contributes to a fixed estimate (and the amount by which any predictions for that group are shrunk towards that estimate) is proportional to:<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
+<p><span class="math display">\[
+\begin{align}
+&amp;\frac{\sigma^2_{b} }{\sigma^2_b + \frac{\sigma^2_e }{n_i}} \\
+\qquad \\
+\text{Where:} \\
+&amp; \sigma^2_b = \text{variance between group} \\
+&amp; \sigma^2_e = \text{variance within group} \\
+&amp; n_i = \text{number of observations within group }i \\
+\end{align}
+\]</span></p>
+<p>This means that there is less contribution from (and more shrinkage of estimates for) groups when:</p>
+<ul>
+<li>smaller <span class="math inline">\(n_j\)</span> (we have less information about a group)</li>
+<li>when within-group variance is large relative to between-group variance (the grouping is not very informative)</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="divider div-transparent div-dot">
+
+</div>
+</section>
+<section id="mixed-effects-models-in-r" class="level1">
+<h1>Mixed Effects Models in R</h1>
+<p>While there is a big conceptual shift from the single level regression model to the mixed effects model, the shift in R code is considerably less.</p>
+<p>We’re going to use the <code>lme4</code> package, and specifically the functions <code>lmer()</code> and <code>glmer()</code>. “(g)lmer” here stands for “(generalised) linear mixed effects regression”, and the two functions are designed to be logical extensions of <code>lm()</code> and <code>glm()</code>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-lmercode" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lmercode-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images_lmm/lmercode.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lmercode-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: Syntax of the lmer() function from the lme4 package. For now, focus on the formula section, and how this extends from the lm() function.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>We write the first bit of our <strong>formula</strong> just the same as our old friend the normal linear model <code>y ~ 1 + x1 + x2 + ...</code>, where <code>y</code> is the name of our outcome variable, <code>1</code> is the intercept (which we don’t have to explicitly state as it will be included anyway) and <code>x1</code>, <code>x2</code> etc are the names of our explanatory variables (our predictors).</p>
+<p>With <code>lmer()</code>, we have the addition of <strong>random effect terms</strong>, specified in parenthesis with the <code>|</code> operator.<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> We use the <code>|</code> operator to separate the parameters (intercept, slope etc.) on the left-hand side, from the grouping variable(s) on the right-hand side, by which we would like to model these parameters as varying. So if we wanted to let the intercept vary by grouping variable <code>g</code>, we would write <code>... + (1 | g)</code>, and if we wanted to also let the slope of <code>x1</code> on <code>y</code> vary then this would become <code>... + (1 + x1 | g)</code>.</p>
+<p>In our children’s mood and outdoor PE example, the two models we have been looking at can be fitted with:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">TODO</span><span class="co"> schoolmood &lt;- read_csv("../../data/moodphysed.csv")</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># a model with random intercepts by school</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (estimate how schools vary in their intercept)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>smod1 <span class="ot">&lt;-</span> <span class="fu">lmer</span>(mood <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> outdoordays <span class="sc">+</span> </span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>                (<span class="dv">1</span> <span class="sc">|</span> schoolid), </span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> schoolmood)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># a model with random intercepts and random slopes by school</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># (estimate how schools vary in their intercept, and in their slope of outdoordays)</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>smod2 <span class="ot">&lt;-</span> <span class="fu">lmer</span>(mood <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> outdoordays <span class="sc">+</span> </span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>                (<span class="dv">1</span> <span class="sc">+</span> outdoordays <span class="sc">|</span> schoolid), </span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> schoolmood)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Much like the simple <code>lm()</code> models, we can get a nice summary output:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(smod2, <span class="at">corr =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear mixed model fit by REML ['lmerMod']
+Formula: mood ~ 1 + outdoordays + (1 + outdoordays | schoolid)
+   Data: schoolmood
+
+REML criterion at convergence: 1795
+
+Scaled residuals: 
+    Min      1Q  Median      3Q     Max 
+-3.0445 -0.6213  0.0802  0.6591  2.2509 
+
+Random effects:
+ Groups   Name        Variance Std.Dev. Corr  
+ schoolid (Intercept) 31.4     5.60           
+          outdoordays  5.2     2.28     -0.56 
+ Residual             85.3     9.24           
+Number of obs: 240, groups:  schoolid, 20
+
+Fixed effects:
+            Estimate Std. Error t value
+(Intercept)   39.470      1.639   24.08
+outdoordays    4.354      0.618    7.04</code></pre>
+</div>
+</div>
+<p>The output contains two main components - the “fixed effects” and the “random effects”. The fixed effects part contains the estimated average intercept and slope(s) across all our schools. The random effects part contains the estimated variance (and standard deviation<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>) of school deviations around those fixed estimates.</p>
+<p>So from our output we can build up a picture in our heads - we know from the fixed effects that, averaging across schools, children with zero days of outdoor PE have an estimated mood score of 39, and for every 1 more day of outdoor PE a child has, their mood is estimated to be 4.35 higher.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-fixef2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fixef2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-fixef2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fixef2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;13: Fixed intercept and fixed slope tell us what the association between outdoor PE days and children’s mood is, for the average school
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The random effects part tells us that we would expect schools to vary in their intercepts with a standard deviation of 5.6, and in their slopes with a standard deviation of 2.3.</p>
+<p>If we recall our rough heuristic about normal distributions - that 95% of the distribution falls within 2 standard deviations, then we can start to build up a picture - we would expect most schools to have intercepts about 11 either side of the fixed intercept, and we would expect most schools to have slopes that are about 4.6 either side of the fixed slope (so most slopes will be between -0.3 and 8.9 - i.e.&nbsp;most will be positive).</p>
+<p>So what we’re getting back to is something a bit like <a href="#fig-rslope" class="quarto-xref">Figure&nbsp;5</a> that we saw earlier - the model provides a description of the population of schools that we have sampled from. To illustrate this more, we could imagine simulating (from our model) 1000 new schools, and plotting their lines, and we would get something like <a href="#fig-sim" class="quarto-xref">Figure&nbsp;14</a>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-sim" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-sim-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;14: Model estimated fixed effects, with 1000 simulated hypothetical school lines
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>TODO</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Mapping summary output to parts of the equation
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images_lmm/lmeroutput.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="multilevel-questions" class="level2">
+<h2 class="anchored" data-anchor-id="multilevel-questions">Multilevel questions</h2>
+<p>The models fitted in the reading thus far are fairly simple in that we have just one predictor, and both predictor and outcome are at the same level (how many days of outdoor PE a <em>child</em> has, and what the level of a <em>child’s</em> mood is), and the groupings of children into schools is somewhat just a ‘nuisance’ grouping.</p>
+<p>However, these model can also allow us to study questions that we might have about features of those groups (i.e., things about the schools) and how those relate to observation-level variables (things about the children).</p>
+<p>For instance, we might have questions that take the form:</p>
+<ul>
+<li>“does [Level-2 variable] predict [Level-1 outcome]?”<br>
+</li>
+<li>“does the association between [Level-1 predictor] and [Level-1 outcome] depend on [Level-2 variable]?</li>
+</ul>
+<p>Consider, for example, if we want to investigate whether the association between the number of outdoor PE days and children’s moods differs depending on whether the school is in an urban or rural location:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(schoolmood)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 4
+  schoolid             location outdoordays  mood
+  &lt;fct&gt;                &lt;chr&gt;          &lt;dbl&gt; &lt;dbl&gt;
+1 Lochgoilhead Primary Rural              0    13
+2 Lochgoilhead Primary Rural              1    32
+3 Lochgoilhead Primary Rural              2    35
+4 Lochgoilhead Primary Rural              3    42
+5 Lochgoilhead Primary Rural              4    72
+6 Lochgoilhead Primary Rural              5    55</code></pre>
+</div>
+</div>
+<p>To address this question we would be interested in estimating the interaction <code>mood ~ outdoordays * location</code>. Note that this interaction is “cross-level”! It allows us to ask whether something about children (the <code>mood ~ outdoordays</code> association) depends upon something about the school they’re in (the school’s <code>location</code> - whether it is an Urban or Rural school).</p>
+<p>So our model would look like:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>smod3 <span class="ot">&lt;-</span> <span class="fu">lmer</span>(mood <span class="sc">~</span> outdoordays <span class="sc">*</span> location <span class="sc">+</span> </span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>                (<span class="dv">1</span> <span class="sc">+</span> outdoordays <span class="sc">|</span> schoolid), </span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> schoolmood)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Rabbit Hole: Model Equation
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The equation for this model is going to look something like this:</p>
+<p><span class="math display">\[\begin{align}
+\text{For Child }j&amp;\text{ in School }i \\
+\quad \\
+\color{red}\textrm{mood}_{ij} &amp;\color{black}= (\color{blue}b_{0} \color{black}+ \color{orange}u_{0i}\color{black}) + (\color{blue}b_{1} \color{black}+ \color{orange}u_{1i}\color{black}) \cdot \color{blue} \textrm{outdoordays}_{ij} \color{black}+ \\
+&amp; \quad \quad \quad \color{blue}b_2 \cdot \textrm{isUrban}_{i}
+\color{black}+ \color{blue}b_3 \cdot \textrm{isUrban}_{i} \cdot \textrm{outdoordays}_{ij} \color{black}{+ \varepsilon_{ij}} \\
+\quad \\
+\begin{bmatrix} \color{orange}{u_{0i}} \\ \color{orange}{u_{1i}} \end{bmatrix}
+&amp; \sim N
+\left(
+    \begin{bmatrix} 0 \\ 0 \end{bmatrix},
+    \begin{bmatrix}
+        \color{orange}{\sigma^2_0} &amp; \color{orange}{\rho_{01}} \\
+        \color{orange}{\rho_{01}} &amp; \color{orange}{\sigma^2_1}
+    \end{bmatrix}
+\right) \\
+\varepsilon_{ij} &amp;\sim N(0,\sigma^2_\varepsilon) \\
+\end{align}\]</span></p>
+<p>These equations can become a bit cumbersome, and as you become more practiced at fitting multilevel models, you will likely begin to think of these models in terms of the <code>lmer()</code> syntax in R, rather than in terms of the mathematical expressions. This is absolutely fine, and you should feel free to ignore these equations if they are of no help to your understanding!</p>
+<p>This model structure makes it easier to see the differences between the “mixed effects” notation above and the “multilevel” notation below. Because the location (“isUrban”) variable is something that is measured at the school level, it has only a subscript <span class="math inline">\(i\)</span>, and is often placed in the equations under level 2:</p>
+<p><span class="math display">\[\begin{align}
+\text{For Child }j\text{ in School }i&amp; \\
+\text{Level 1 (child):}&amp; \\
+\color{red}{\text{mood}_{ij}} &amp;= \color{green}{b_{0i}} \color{black}{+}\color{green}{b_{1i}} \color{blue}{\cdot \text{outdoordays}_{ij}} \color{black}{+ \varepsilon_{ij}} \\
+\text{Level 2 (school):}&amp; \\
+\color{green}{b_{0i}} &amp;= \color{blue}{\gamma_{00}} \color{black}{+} \color{orange}{u_{0i}} \color{black}{+} \color{blue}{\gamma_{01} \cdot \text{isUrban}_i}\\
+\color{green}{b_{1i}} &amp;= \color{blue}{\gamma_{10}} \color{black}{+} \color{orange}{u_{1i}} \color{black}{+} \color{blue}{\gamma_{11} \cdot \text{isUrban}_i}\\
+\end{align}\]</span></p>
+<p>In this formulation we can see that the intercept for a given school <span class="math inline">\(i\)</span> is some number <span class="math inline">\(\gamma_00\)</span>, plus some number <span class="math inline">\(\gamma_01\)</span> <em>if</em> the school is Urban, plus some some deviation for the specific school <span class="math inline">\(i\)</span>. And the same is true for the slope.</p>
+</div>
+</div>
+</div>
+<p>Note, we <em>cannot</em> include <code>location</code> in the random effects part of our model. We cannot have <code>(1 + outdoordays + location | schoolid)</code>. This is because “the effect of school location on children’s moods” is something we assess by comparing <em>between</em> schools. We cannot think of that effect varying by-school because every school is <em>either</em> “Urban” <em>or</em> “Rural”.</p>
+<p>Put another way, we <em>never</em> observe Lochgoilhead Primary in anything other than a “Rural” location, so “the slope of <code>mood ~ location</code>” <em>does not exist for</em> Lochgoilhead Primary (and hence it is illogical to try and say that this slope varies between schools).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-btwran" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-btwran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images_lmm/betweenranef.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-btwran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;15: We never observe school in anything other that its one location (e.g., Channelkirk Primary is <em>always</em> Rural). We never know what the outcome would be like if a school were in the other location, so we cannot think of a ‘slope’ for the association between location and mood for a single school. Therefore the slope cannot be thought of (or modelled) as varying by schools.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Our additions to the fixed effects part here simply add in a couple of fixed terms to our model (the <code>location</code> coefficient and the <code>outdoordays:location</code> interaction coefficient):</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(smod3, <span class="at">corr =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>...
+Fixed effects:
+                          Estimate Std. Error t value
+(Intercept)                 38.964      2.376   16.40
+outdoordays                  5.704      0.777    7.34
+locationUrban                1.012      3.360    0.30
+outdoordays:locationUrban   -2.701      1.099   -2.46</code></pre>
+<p>This means that in terms of our model structure, it is simply moving from the single line we had in <a href="#fig-rslopes2" class="quarto-xref">Figure&nbsp;7</a>, to having two lines (one for the average “Rural” school and one for the average “Urban” school) as in <a href="#fig-crosslev1" class="quarto-xref">Figure&nbsp;16</a>. The random effects are, as before, the variance in deviations of individual schools around these fixed estimates.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-crosslev1" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-crosslev1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02_lmm_files/figure-html/fig-crosslev1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-crosslev1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;16: visual explanation of a model with a cross-level interaction. Blue line is Rural schools, purple line is Urban schools
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>As before, we are typically most interested in the fixed effect estimates, which represent the relevant associations averaged across the schools. We can map these estimates onto plots, just like we did with the “coefficients” part of the <code>lm()</code> output. The intercept is the height of the blue (“Rural”) line where <code>outdoordays</code> is zero. The <code>outdoordays</code> estimate is the slope of that blue line. <code>locationUrban</code> is the difference in height moving from the blue line to the purple line, when <code>outdoordays</code> is zero. Finally the interaction is the adjustment from the slope of the blue line to the slope of the purple line (it’s negative, which means the “Urban” line goes up less steeply - as we can see!)</p>
+</section>
+<section id="extracting-model-parameters" class="level2">
+<h2 class="anchored" data-anchor-id="extracting-model-parameters">Extracting model parameters</h2>
+<p>Alongside <code>summary()</code>, there are some useful functions in R that allow us to extract the parameters estimated by the model:</p>
+<div class="rtip">
+<p><strong>fixed effects</strong></p>
+<p>The fixed effects represent the estimated associations for the average group (or put another way, “averaging over groups”).</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fixef</span>(smod3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              (Intercept)               outdoordays             locationUrban 
+                    38.96                      5.70                      1.01 
+outdoordays:locationUrban 
+                    -2.70 </code></pre>
+</div>
+</div>
+</div>
+<div class="rtip">
+<p><strong>random effect variances</strong></p>
+<p>The random effect variances (sometimes referred to as the “variance components”) represent the estimated spread with which groups vary around the fixed effects.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">VarCorr</span>(smod3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> Groups   Name        Std.Dev. Corr  
+ schoolid (Intercept) 5.84           
+          outdoordays 1.90     -0.64 
+ Residual             9.24           </code></pre>
+</div>
+</div>
+</div>
+</section>
+<section id="group-specific-predictions" class="level2">
+<h2 class="anchored" data-anchor-id="group-specific-predictions">Group-specific predictions</h2>
+<p>While they are not computed directly in the estimation of the model, the group-specific deviations can be extracted from our models</p>
+<div class="rtip">
+<p><strong>random effects (group-specific deviations)</strong></p>
+<p>Often referred to as the “random effects”, the deviations for each group can be obtained using <code>ranef()</code>.<br>
+Note that each row is a group (a school, in this example), and the columns show the distance from the fixed effects. We can see that “Bankhead Primary” has an estimated intercept that is 6.89 <em>higher</em> than average, and an estimated slope of outdoordays that is -2.1 <em>lower</em> than average.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ranef</span>(smod3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>$schoolid
+                     (Intercept) outdoordays
+Bankhead Primary           6.888      -2.103
+Channelkirk Primary       -4.268       2.520
+Chirnsyde Primary         -2.010       1.195
+Creetown                   5.835      -2.046
+...                        ...         ...</code></pre>
+<p>We can also visualise all these using a handy function. This sort of visualisation is great for checking for peculiar clusters.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dotplot.ranef.mer</span>(<span class="fu">ranef</span>(smod3))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$schoolid</code></pre>
+</div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="02_lmm_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="rtip">
+<p><strong>group-specific coefficients</strong></p>
+<p>Rather than looking at <em>deviations</em> from fixed effects, we can calculate the intercept and slopes for each cluster.</p>
+<p>We can get these out using <code>coef()</code></p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(smod3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre><code>$schoolid
+                     (Intercept) outdoordays locationUrban outdoordays:locationUrban
+Bankhead Primary            45.9        3.60          1.01                      -2.7
+Channelkirk Primary         34.7        8.22          1.01                      -2.7
+Chirnsyde Primary           37.0        6.90          1.01                      -2.7
+Creetown                    44.8        3.66          1.01                      -2.7
+...                         ...         ...           ...                        ...</code></pre>
+<p>We saw from the deviations that “Bankhead Primary” is estimated to have an intercept that is 6.89 higher than average. We also saw that the average (our fixed effect intercept) is 39. Unsurprisingly, 39 + 6.89 = 45.89, which is found in the “(Intercept)” column of the <code>coef()</code> output.</p>
+<div class="sticky">
+<center>
+fixef() + ranef() = coef()
+</center>
+</div>
+<p>However, to find the actual intercept of the line for Bankhead Primary, we need to know if it is a Rural or Urban school.<br>
+Because Bankhead Primary is an Urban school, the slope of the line for that school is going to be:</p>
+<p><span class="math display">\[\begin{align}
+&amp;= 45.9 + (3.60 \cdot \text{outdoordays}) + (1.01 \cdot \text{isUrban}) + (- 2.7 \cdot \text{isUrban} \cdot \text{outdoordays}) \\
+&amp;= 45.9 + (3.60 \cdot \text{outdoordays}) + (1.01 \cdot 1) + (- 2.7 \cdot 1 \cdot \text{outdoordays}) \\
+&amp;= 47 + (0.9 \cdot \text{outdoordays}) \\
+\end{align}\]</span></p>
+<p>And for a school like Channelkirk Primary, which is a Rural school:</p>
+<p><span class="math display">\[\begin{align}
+&amp;= 34.7 + (8.22 \cdot \text{outdoordays}) + (1.01 \cdot \text{isUrban}) + (- 2.7 \cdot \text{isUrban} \cdot \text{outdoordays}) \\
+&amp;= 34.7 + (8.22 \cdot \text{outdoordays}) + (1.01 \cdot 0) + (- 2.7 \cdot 0 \cdot \text{outdoordays}) \\
+&amp;= 34.7 + (8.22 \cdot \text{outdoordays}) \\
+\end{align}\]</span></p>
+</div>
+</section>
+<section id="visualising-models" class="level2">
+<h2 class="anchored" data-anchor-id="visualising-models">Visualising models</h2>
+<p>As mentioned, in the vast majority of analyses using multilevel models, the bit that people are most interested in is the fixed effects, because these represent the estimated associations averaged across the groups in our sample.</p>
+<p>It’s tempting, then, to think that we could take the model-predicted values for each observation (using one of <code>predict()</code>/<code>fitted()</code>/<code>augment()</code> etc.) and average them up to get our estimated effects. If every cluster had the same amount of data at every level of the predictor then this would work but we would have more issues in estimating the uncertainty.</p>
+<p>Instead, it is common to use helpful packages that can provide us with a small dataframe of estimated effects and uncertainty that we can then put into ggplot. One such package is the <strong>effects</strong> package, which has the <code>effect()</code> function, that can be used as so:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(effects)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">effect</span>(<span class="at">term =</span> <span class="st">"outdoordays*location"</span>, <span class="at">mod =</span> smod3) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   outdoordays location  fit   se lower upper
+1            0    Rural 39.0 2.38  34.3  43.6
+2            1    Rural 44.7 1.90  40.9  48.4
+3            2    Rural 50.4 1.67  47.1  53.7
+4            4    Rural 61.8 2.18  57.5  66.1
+5            5    Rural 67.5 2.75  62.1  72.9
+6            0    Urban 40.0 2.38  35.3  44.7
+7            1    Urban 43.0 1.90  39.2  46.7
+8            2    Urban 46.0 1.67  42.7  49.3
+9            4    Urban 52.0 2.18  47.7  56.3
+10           5    Urban 55.0 2.75  49.6  60.4</code></pre>
+</div>
+</div>
+<p>We can then pass this into plotting functions:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">effect</span>(<span class="at">term =</span> <span class="st">"outdoordays*location"</span>, <span class="at">mod =</span> smod3) <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> outdoordays, <span class="at">col =</span> location, </span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">fill =</span> location)) <span class="sc">+</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> fit)) <span class="sc">+</span> </span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">y =</span> fit, <span class="at">ymin =</span> lower, <span class="at">ymax =</span> upper), </span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>              <span class="at">col =</span> <span class="cn">NA</span>, <span class="at">alpha =</span> .<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="02_lmm_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>However, as with plotting all estimated effects, it is very useful to also display the underlying data, to make clear the variability that we would actually expect. The plot above shows us what we would expect for children from the schools <em>on average</em>. It doesn’t clearly depict how schools and children vary, and a reader could easily take away the idea that we expect most children to fall within those bands.</p>
+<p>One easy way is to adjust plot is to simply show the raw data behind our estimated effects, which requires giving the ggplot() code data from two different places:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fixplot <span class="ot">&lt;-</span> <span class="fu">effect</span>(<span class="at">term =</span> <span class="st">"outdoordays*location"</span>, <span class="at">mod =</span> smod3) <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> schoolmood, </span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> outdoordays, <span class="at">col =</span> location, <span class="at">fill =</span> location)) <span class="sc">+</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> mood), <span class="at">alpha =</span> .<span class="dv">3</span>) <span class="sc">+</span> </span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> fixplot, <span class="fu">aes</span>(<span class="at">y =</span> fit)) <span class="sc">+</span> </span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="at">data =</span> fixplot, </span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>              <span class="fu">aes</span>(<span class="at">y =</span> fit, <span class="at">ymin =</span> lower, <span class="at">ymax =</span> upper), </span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">col =</span> <span class="cn">NA</span>, <span class="at">alpha =</span> .<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="02_lmm_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Rabbit Hole: Going further with visuals
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Adding individual datapoints to the plot of fixed effects is great because it shows the underlying variability (i.e., it shows how much children vary around the averages).</p>
+<p>But we can go further, and show not just how datapoints vary, but how groups vary. To do this, we would add the individual school lines as well. This would show:</p>
+<ol type="1">
+<li>what happens averaging across schools (the fixed effects</li>
+<li>how schools vary (the individual school lines) 3. how children vary (the datapoints)</li>
+</ol>
+<p>To do this, we’ll need the fixed effects:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fixplot <span class="ot">&lt;-</span> <span class="fu">effect</span>(<span class="at">term =</span> <span class="st">"outdoordays*location"</span>, <span class="at">mod =</span> smod3) <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>And the school lines:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>schlplot <span class="ot">&lt;-</span> </span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>(smod3)<span class="sc">$</span>schoolid <span class="sc">|&gt;</span> </span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="st">"schoolid"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># take the school coefs, and join them to the location variable:</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(schoolmood <span class="sc">|&gt;</span> <span class="fu">distinct</span>(schoolid, location)) <span class="sc">|&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># we'll need to calculate the intercepts and slopes for rural vs urban</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">int =</span> <span class="fu">ifelse</span>(location <span class="sc">==</span> <span class="st">"Rural"</span>, <span class="st">`</span><span class="at">(Intercept)</span><span class="st">`</span>, <span class="st">`</span><span class="at">(Intercept)</span><span class="st">`</span> <span class="sc">+</span> locationUrban),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">slope =</span> <span class="fu">ifelse</span>(location <span class="sc">==</span> <span class="st">"Rural"</span>, outdoordays, outdoordays <span class="sc">+</span><span class="st">`</span><span class="at">outdoordays:locationUrban</span><span class="st">`</span>)</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>And then we put it all together:</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the datapoints:</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> schoolmood, </span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> outdoordays, <span class="at">col =</span> location, <span class="at">fill =</span> location)) <span class="sc">+</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> mood), <span class="at">alpha =</span> .<span class="dv">1</span>) <span class="sc">+</span> </span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the school lines:</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">data =</span> schlplot, </span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>              <span class="fu">aes</span>(<span class="at">intercept =</span> int, <span class="at">slope =</span> slope,</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>                  <span class="at">col =</span> location), <span class="at">alpha =</span> .<span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the fixed effects:</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> fixplot, <span class="fu">aes</span>(<span class="at">y =</span> fit)) <span class="sc">+</span> </span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="at">data =</span> fixplot, </span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>              <span class="fu">aes</span>(<span class="at">y =</span> fit, <span class="at">ymin =</span> lower, <span class="at">ymax =</span> upper), </span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>              <span class="at">col =</span> <span class="cn">NA</span>, <span class="at">alpha =</span> .<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="02_lmm_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="divider div-transparent div-dot">
+
+</div>
+</section>
+</section>
+<section id="model-estimation" class="level1">
+<h1>Model Estimation</h1>
+<p>With single level regression models fitted with <code>lm()</code>, our estimated coefficients could actually be obtained using some matrix algebra. Fitting multilevel models is a bit more complicated, and so we have to instead rely on an iterative procedure known as “maximum likelihood estimation” (“ML” or “MLE”).</p>
+<p>We actually saw this previously when fitting logistic regression. The process is iterative in that it involves testing the fit of a set of candidate parameters (i.e.&nbsp;giving some initial values for our coefficients) and working out what direction we need to change them in order to get a better fit. We then change them accordingly, evaluate the fit, change them, evaluate fit, … and so on until we reach a point where we don’t think we can get any better.</p>
+<p>In maximum likelihood estimation, the “fit” of the model is assessed through the <em>likelihood</em> (the probability of seeing our data, given some model, see <a href="lvp.html" target="_blank">here</a> for an explanation).</p>
+<p>If our model were just one single parameter (e.g.&nbsp;a mean), then we can imagine the process of maximum likelihood estimation in a one-dimensional world - simply finding the top of the curve (<a href="#fig-mle" class="quarto-xref">Figure&nbsp;17</a>, LH panel).</p>
+<p>However, our typical models estimate a whole bunch of parameters, and with lots of parameters being estimated and all interacting to influence the likelihood, our nice curved line becomes a complex surface (<a href="#fig-mle" class="quarto-xref">Figure&nbsp;17</a> RH panel shows it in 3D). What MLE does is try to find the maximum (the top of the mountain), but avoid local maxima (false summits) and impossible values (e.g., variances <span class="math inline">\(\leq 0\)</span>), without getting stuck (in plateaus).</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-mle" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images_lmm/mle.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;17: maximum likelihood estimation in one dimension (LEFT), and a 3D visual of a multi-dimensional likelihood surface (RIGHT)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>We can choose whether to estimate our model parameters with ML (maximum likelihood) or REML (restricted maximum likelihood) with the <code>REML</code> argument of <code>lmer()</code>:</p>
+<br>
+<div style="margin-left:50px;">
+lmer(<em>formula</em>,<br> &nbsp; &nbsp; &nbsp; &nbsp; data = <em>dataframe</em>, <br> &nbsp; &nbsp; &nbsp; &nbsp; REML = <strong><em>logical</em></strong>, <br> &nbsp; &nbsp; &nbsp; &nbsp; control = lmerControl(<em>options</em>) <br> &nbsp; &nbsp; &nbsp; &nbsp; )
+</div>
+<p><br></p>
+<div class="sticky">
+<p><strong>TL;DR</strong></p>
+<p><code>lmer()</code> models are by default fitted with REML, which tends to be better for when we have a small number of groups.</p>
+<div class="callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Rabbit Hole: why REML?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>REML overcomes a problem for multilevel models fitted with standard MLE, which is that at each iteration of the maximum likelihood, the random effect variances are estimated <em>after</em> the fixed effects (because they are the variances of groups around the fixed effects). This means that we are essentially treating the fixed effects as a known constant when estimating the random effect variance. The downside of this is that it biases our variance estimates to be smaller than they should be<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>, especially if <span class="math inline">\(n_\textrm{clusters} - n_\textrm{level 2 predictors} - 1 &lt; 50\)</span>. This leads to the standard errors of the fixed effects being too small, thereby inflating our type 1 error rate (i.e.&nbsp;greater chance of incorrectly rejecting our null hypothesis).</p>
+<p>REML avoids this by first partialling out the fixed effects (i.e.&nbsp;removing all of the association, so that the fixed effects are 0 <em>by definition</em>), then using maximum likelihood to iteratively estimate the random effect variances. At the end, it then uses generalised least squares to estimate the fixed effects given the known random effect structure. Because this separates the estimation of fixed and random parts of the model, it results in unbiased estimates of the variance components.</p>
+</div>
+</div>
+</div>
+</div>
+<section id="convergence-warnings-singular-fits" class="level2">
+<h2 class="anchored" data-anchor-id="convergence-warnings-singular-fits">convergence warnings &amp; singular fits</h2>
+<p>There are different algorithms that we can use to actually undertake the iterative estimation procedure, which we can apply by using different ‘optimisers’.</p>
+<br>
+<div style="margin-left:50px;">
+lmer(<em>formula</em>,<br> &nbsp; &nbsp; &nbsp; &nbsp; data = <em>dataframe</em>, <br> &nbsp; &nbsp; &nbsp; &nbsp; REML = <em>logical</em>, <br> &nbsp; &nbsp; &nbsp; &nbsp; control = lmerControl(<strong><em>options</em></strong>) <br> &nbsp; &nbsp; &nbsp; &nbsp; )
+</div>
+<p><br></p>
+<p>Technical problems to do with <strong>model convergence</strong> and <strong>‘singular fit’</strong> come into play when the optimiser we are using either can’t find a suitable maximum, or gets stuck in a plateau, or gets stuck trying to move towards a number that we know isn’t possible.</p>
+<p>For large datasets and/or complex models (lots of random-effects terms), it is quite common to get a convergence warning when trying to fit a model, and in the coming weeks you will see plenty of warnings such as:</p>
+<ul>
+<li>A typical convergence warning:<br>
+
+<p style="color:red">
+warning(s): Model failed to converge with max|grad| = 0.0071877 (tol = 0.002, component 1)
+</p></li>
+<li>A singular fit:<br>
+
+<p style="color:red">
+boundary (singular) fit: see ?isSingular
+</p></li>
+</ul>
+<div class="sticky">
+<p><strong>Do not trust the results of a model that does not converge</strong></p>
+</div>
+<p>There are lots of different ways to <a href="https://rstudio-pubs-static.s3.amazonaws.com/33653_57fc7b8e5d484c909b615d8633c01d51.html">deal with these</a> (to try to rule out hypotheses about what is causing them), but for the time being, if <code>lmer()</code> gives you convergence errors or singular fits, you could try changing the optimizer. Bobyqa is a good one: add <code>control = lmerControl(optimizer = "bobyqa")</code> when you run your model.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lmer</span>(y <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> x1 <span class="sc">+</span> ... <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">+</span> .... <span class="sc">|</span> g), <span class="at">data =</span> df, </span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">control =</span> <span class="fu">lmerControl</span>(<span class="at">optimizer =</span> <span class="st">"bobyqa"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+
+</section>
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Some books use “group <span class="math inline">\(j\)</span> &gt;&gt; observation <span class="math inline">\(i\)</span>”, others use “group <span class="math inline">\(i\)</span> &gt;&gt; observation <span class="math inline">\(j\)</span>”. We use the latter here<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p> <span class="math display">\[
+\begin{bmatrix} \color{orange}{u_{0i}} \\ \color{orange}{u_{1i}} \end{bmatrix}
+\sim N
+\left(
+    \begin{bmatrix} 0 \\ 0 \end{bmatrix},
+    \begin{bmatrix}
+        \color{orange}{\sigma^2_0} &amp; \color{orange}{\rho_{01}} \\
+        \color{orange}{\rho_{01}} &amp; \color{orange}{\sigma^2_1}
+    \end{bmatrix}
+\right)
+\]</span><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>this exact formula applies to the model with random intercepts, but the logic scales up when random slopes are added<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>the vertical line | is often found to the left of the z key on QWERTY keyboards)<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>remember, variance = standard deviation squared<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>it’s a bit like n-1 being in the denominator of the formula for standard deviation<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
